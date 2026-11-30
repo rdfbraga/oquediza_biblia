@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a2236">
+<title>Produtos dos vídeos</title>
+<meta name="description" content="Ache o produto que apareceu no vídeo e abra o link na Shopee.">
+<link rel="icon" href="data:,">
+<style>
+:root{--vinho:#4a2236;--vinho-claro:#6d3350;--creme:#fbf6f1;--texto:#2a1a22;--suave:#6b5660;--linha:#eaded6;--dourado:#d9ae4e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#fff}
+:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
+.caixa{max-width:880px;margin:0 auto;padding:0 16px}
+header{background:var(--vinho);color:#fff;padding:20px 0}
+h1{font-size:1.4rem;line-height:1.2;margin:0;text-wrap:balance}
+.busca{position:sticky;top:0;z-index:2;background:var(--creme);padding:12px 0;border-bottom:1px solid var(--linha)}
+input[type=search]{width:100%;font:inherit;font-size:1.05rem;padding:13px 14px;border:2px solid var(--vinho);border-radius:10px;background:#fff;color:var(--texto)}
+input::placeholder{color:var(--suave)}
+.filtros{display:flex;gap:8px;margin-top:10px}
+select{font:inherit;flex:1;min-width:0;padding:10px;border:1px solid var(--vinho);border-radius:10px;background:#fff;color:var(--texto)}
+#conta{margin:16px 0 4px;color:var(--suave);font-size:.92rem}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--linha)}
+li a{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:14px 0;color:inherit;text-decoration:none}
+li a:hover .nome{text-decoration:underline;text-underline-offset:3px}
+li a:hover .ver{background:var(--vinho-claro)}
+.foto{width:96px;height:96px;border-radius:10px;background:var(--creme);overflow:hidden;display:grid;place-items:center;color:var(--suave);font-size:.72rem;text-align:center}
+.foto img{width:100%;height:100%;object-fit:cover}
+.info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.item{align-self:flex-start;background:var(--dourado);color:var(--texto);font-weight:700;font-size:.8rem;padding:2px 9px;border-radius:6px}
+.nome{font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.base{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.preco{font-weight:700;color:var(--vinho)}
+.ver{background:var(--vinho);color:#fff;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:8px}
+#vazio{padding:32px 0}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:2px solid var(--vinho);background:#fff;color:var(--vinho);padding:12px 18px}
+button:hover{background:var(--creme)}
+footer{color:var(--suave);font-size:.85rem;padding:20px 0 40px}
+[hidden]{display:none!important}
+@media(min-width:640px){h1{font-size:1.7rem}li a{grid-template-columns:120px 1fr}.foto{width:120px;height:120px}}
+</style>
+</head>
+<body>
+<header><div class="caixa"><h1>Ache o produto que apareceu no vídeo</h1></div></header>
+<div class="busca"><div class="caixa">
+  <input type="search" id="q" placeholder="Número do item ou nome do produto" aria-label="Buscar produto" autocomplete="off" enterkeyhint="search">
+  <div class="filtros">
+    <select id="cat" aria-label="Categoria"></select>
+    <select id="ordem" aria-label="Ordem">
+      <option value="novos">Mais recentes</option>
+      <option value="barato">Menor preço</option>
+    </select>
+  </div>
+</div></div>
+<main class="caixa">
+  <p id="conta" role="status"></p>
+  <ul id="lista"></ul>
+  <div id="vazio" hidden>
+    <p>Nenhum produto com essa busca. Tente o número do item ou uma palavra só, como "devocional".</p>
+    <button type="button" id="limpar">Limpar busca</button>
+  </div>
+  <noscript><p>Ative o JavaScript do navegador para ver e buscar os produtos.</p></noscript>
+  <footer>Preços aproximados, vistos quando o produto foi escolhido. Eles mudam na Shopee e a oferta pode ter acabado: confira antes de comprar. Os links são de afiliado e podemos receber comissão pela compra.</footer>
+</main>
+<script>
+const ITENS = [{"i":1,"n":"Mulheres com Deus - 365 Dias de Fé - Devocional","l":"https://s.shopee.com.br/3VmDvM81Tx","f":"https://cf.shopee.com.br/file/sg-11134201-7rdxz-mc9mb2wz7xjld0","p":20,"c":"Devocionais"}];
+const $ = id => document.getElementById(id);
+const limpo = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const itens = ITENS.map(i => ({...i, busca: limpo(i.n + " " + i.c)}));
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+function linha(i) {
+  const li = el("li"), a = el("a");
+  a.href = i.l; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+  const foto = el("div", "foto");
+  const semFoto = () => { foto.textContent = i.c; };
+  if (i.f) {
+    const img = el("img");
+    img.src = i.f; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.onerror = semFoto;
+    foto.append(img);
+  } else semFoto();
+  const info = el("div", "info"), base = el("div", "base");
+  base.append(el("span", "preco", i.p ? "cerca de R$ " + i.p : "Ver preço"), el("span", "ver", "Ver na Shopee"));
+  info.append(el("span", "item", "Item " + i.i), el("span", "nome", i.n), base);
+  a.append(foto, info); li.append(a);
+  return li;
+}
+
+function filtrar() {
+  const texto = limpo($("q").value).trim();
+  const cat = $("cat").value;
+  const numero = /^(item\s*|#)?(\d+)$/.exec(texto);
+  const palavras = texto.split(/\s+/).filter(Boolean)
+    .map(p => p.length > 3 ? p.replace(/s$/, "") : p);          // plural simples: "biblias" acha "biblia"
+  let r = itens.filter(i => !cat || i.c === cat);
+  const exato = numero && r.filter(i => i.i === Number(numero[2]));
+  r = exato && exato.length ? exato : r.filter(i => palavras.every(p => i.busca.includes(p)));
+  if ($("ordem").value === "barato") r.sort((a, b) => (a.p || 1e9) - (b.p || 1e9));
+  return r;
+}
+
+function desenhar() {
+  const r = filtrar();
+  $("lista").replaceChildren(...r.map(linha));
+  $("conta").textContent = r.length === 1 ? "1 produto" : r.length + " produtos";
+  $("vazio").hidden = r.length > 0;
+}
+
+const contagem = {};
+itens.forEach(i => contagem[i.c] = (contagem[i.c] || 0) + 1);
+$("cat").append(new Option("Categorias", ""),
+  ...Object.keys(contagem).sort((a, b) => (a === "Outros") - (b === "Outros") || a.localeCompare(b, "pt-BR"))
+    .map(c => new Option(c + " (" + contagem[c] + ")", c)));
+$("q").value = new URLSearchParams(location.search).get("q") || "";
+$("q").addEventListener("input", desenhar);
+$("cat").addEventListener("change", desenhar);
+$("ordem").addEventListener("change", desenhar);
+$("limpar").addEventListener("click", () => { $("q").value = ""; $("cat").value = ""; desenhar(); $("q").focus(); });
+desenhar();
+</script>
+</body>
+</html>
